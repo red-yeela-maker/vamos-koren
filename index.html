@@ -1,0 +1,938 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>¡Vamos, Koren!</title>
+<meta name="claude:search" content="Spanish vocabulary practice game in Hebrew, built from a personal word list. The player does short lessons of matching pairs, multiple choice, fill in the blank, sentence building and listening exercises with Spanish sentences from Spain, translated to Hebrew or English. Red and yellow Spanish palette, progress bar, XP and daily streak, like a Duolingo-style drill.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#fff6e3,#1b100d);--card:light-dark(#fff,#2b1c17);--ink:light-dark(#2b1511,#fbeee0);--mute:light-dark(#7a5b4f,#c9ad9c);
+--red:light-dark(#c8102e,#e8394f);--red2:light-dark(#9e0b23,#b81f35);--yel:#ffc400;--line:light-dark(#ecdcc0,#4a332b);
+--ok:light-dark(#1f8a43,#4cc774);--okbg:light-dark(#dcf5e3,#16331f);--bad:light-dark(#c8102e,#ff6b7c);--badbg:light-dark(#fde0e3,#3a1519)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Rubik,"Segoe UI",Arial,sans-serif;overflow-x:clip}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+.es{direction:ltr;unicode-bidi:isolate}
+header{background:var(--card);border-bottom:1px solid var(--line);padding:18px max(5vw,16px)}
+.top{max-width:900px;margin:auto;display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.sun{width:44px;height:44px;flex:none}
+h1{font-size:clamp(26px,5vw,34px);line-height:1.1;margin:0;font-weight:700}
+.sub{margin:2px 0 0;color:var(--mute);font-size:15px}
+.stats{display:flex;gap:10px;flex-wrap:wrap;margin-inline-start:auto}
+.stat{background:var(--bg);border-radius:12px;padding:6px 14px;text-align:center}
+.stat b{display:block;font-size:20px;line-height:1.2}
+.stat span{font-size:13px;color:var(--mute)}
+main{max-width:900px;margin:auto;padding:22px max(4vw,16px) 60px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.seg{display:inline-flex;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:3px}
+.seg button{border:0;background:none;padding:8px 14px;border-radius:10px;min-height:40px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(190px,100%),1fr));gap:14px;margin:18px 0 30px}
+.mode{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;text-align:start;min-height:104px;display:flex;flex-direction:column;gap:2px}
+.mode:hover{border-color:var(--red)}
+.mode b{font-size:19px;font-weight:600}
+.mode:disabled{opacity:.55;cursor:default}.mode:disabled:hover{border-color:var(--line)}
+.mode .es{color:var(--red);font-weight:500;font-size:15px}
+.mode small{color:var(--mute);font-size:14px}
+.mode.big{grid-column:1/-1;border-color:var(--red);min-height:90px}
+h2{font-size:22px;font-weight:600;margin:10px 0 8px}
+.listhead{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:space-between}
+input[type=search],input[type=text]{border:2px solid var(--line);background:var(--card);border-radius:12px;padding:10px 12px;font-size:16px;min-height:44px;width:100%}
+.words{list-style:none;padding:0;margin:12px 0;display:grid;gap:6px}
+.words li{background:var(--card);border-radius:12px;padding:8px 12px;display:grid;grid-template-columns:44px minmax(0,1.2fr) minmax(0,1fr) minmax(0,1fr) 62px auto;gap:10px;align-items:center}
+.words li.learned{opacity:.6}
+.chk{width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:transparent;font-size:20px;line-height:1;display:grid;place-items:center}
+.chk[aria-pressed=true]{background:var(--ok);border-color:var(--ok);color:#fff}
+.legend{display:flex;gap:18px;flex-wrap:wrap;color:var(--mute);font-size:14px;margin:8px 0 0;align-items:center}
+.legend .dots{display:inline-flex}
+.words .en{direction:ltr;text-align:end;color:var(--mute)}
+.dots{display:flex;gap:3px;direction:ltr}
+.dots i{width:9px;height:9px;border-radius:50%;background:var(--line)}
+.dots i.on{background:var(--ok)}
+.x{border:0;background:none;color:var(--mute);min-width:36px;min-height:36px;border-radius:8px}
+@media(max-width:600px){.words li{grid-template-columns:44px minmax(0,1fr) 62px auto}.words .chk{grid-row:1/4}.words .he,.words .en{grid-column:2/3;font-size:15px}.words .es{grid-row:1}}
+form.add{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto;gap:8px;margin-top:10px}
+@media(max-width:600px){form.add{grid-template-columns:minmax(0,1fr)}}
+.btn{border:0;border-radius:12px;padding:12px 22px;min-height:48px;font-weight:600;background:var(--red);color:#fff}
+.btn:active{background:var(--red2)}
+.btn:disabled{background:var(--line);color:var(--mute);box-shadow:none;cursor:default}
+.btn.ghost{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.note{color:var(--mute);font-size:14px}
+/* lesson */
+#lesson{position:fixed;inset:0;background:var(--bg);display:none;flex-direction:column;z-index:5}
+#lesson.on{display:flex}
+.lbar{display:flex;align-items:center;gap:12px;padding:14px max(4vw,16px);max-width:820px;width:100%;margin:0 auto}
+.prog{flex:1;height:16px;background:var(--line);border-radius:10px;overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:var(--ok);border-radius:10px;transition:width .3s}
+.xp{font-weight:700;color:var(--red)}
+#stage{flex:1;overflow:auto;padding:10px max(4vw,16px) 20px;max-width:820px;width:100%;margin:0 auto}
+.q{font-size:clamp(20px,4vw,24px);font-weight:600;margin:6px 0 16px}
+.kind{color:var(--mute);font-size:15px;margin:0}
+.prompt{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;display:flex;gap:14px;align-items:center;margin-bottom:18px}
+.prompt .big{font-size:clamp(20px,4.5vw,26px);font-weight:500}
+.prompt .big b{color:var(--red);font-weight:600}
+.tapme{cursor:pointer}
+.prompt>div{flex:1}
+.trans{color:var(--mute);font-size:16px;margin-top:6px;display:none}
+.trans.on{display:block}
+.tapnote{color:var(--mute);font-size:13px;margin-top:4px}
+.say{flex:none;width:48px;height:48px;border-radius:50%;border:1px solid var(--line);background:var(--bg);color:var(--red);display:grid;place-items:center}
+.say svg{width:26px;height:26px}
+.say.huge{width:88px;height:88px;margin:10px auto 20px;display:grid}
+.say.huge svg{width:54px;height:54px}
+.hint{color:var(--mute);font-size:16px;margin-top:4px}
+.opts{display:grid;gap:10px}
+.opt{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:14px 16px;text-align:start;min-height:56px;font-size:18px}
+.opt[aria-pressed=true]{border:2px solid #3a8de0;background:light-dark(#e2f0ff,#14283d)}
+.opt.good{border-color:var(--ok);background:var(--okbg)}
+.opt.wrong{border-color:var(--bad);background:var(--badbg)}
+.pairs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.pairs .col{display:grid;gap:10px}
+.pairs .opt{text-align:center;font-size:17px}
+.pairs .opt.done{opacity:.3;pointer-events:none;border-color:var(--ok)}
+.answer{min-height:64px;border-bottom:2px solid var(--line);display:flex;flex-wrap:wrap;gap:8px;padding:8px 0;direction:ltr;margin-bottom:18px}
+.bank{display:flex;flex-wrap:wrap;gap:8px;direction:ltr;justify-content:center}
+.tile{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:8px 14px;min-height:46px;font-size:18px}
+.tile.used{visibility:hidden}
+.blank{display:inline-block;min-width:90px;border-bottom:3px solid var(--red);text-align:center;color:var(--red)}
+#typein{font-size:20px;direction:ltr;text-align:left}
+.foot{border-top:1px solid var(--line);padding:14px max(4vw,16px) max(14px,env(safe-area-inset-bottom));}
+.foot .in{max-width:820px;margin:auto;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.foot.ok{background:var(--okbg);border-color:var(--ok)}
+.foot.bad{background:var(--badbg);border-color:var(--bad)}
+.fb{flex:1 1 260px}
+.fb b{font-size:19px;display:block}
+.foot.ok .fb b{color:var(--ok)}.foot.bad .fb b{color:var(--bad)}
+.foot.ok .btn{background:var(--ok)}
+.foot .btn{min-width:160px}
+.end{text-align:center;padding-top:30px}
+.end h2{font-size:clamp(26px,5vw,34px);margin:0 0 6px}
+.big3{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin:22px 0}
+.big3 div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 22px;min-width:120px}
+.big3 b{display:block;font-size:28px;font-weight:600;color:var(--red)}
+.review{list-style:none;padding:0;max-width:520px;margin:0 auto 24px;text-align:start;display:grid;gap:6px}
+.review li{background:var(--card);border-radius:12px;padding:8px 12px;display:flex;justify-content:space-between;gap:10px}
+.close{border:0;background:none;font-size:28px;line-height:1;width:44px;height:44px;color:var(--mute)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+ <div class="top">
+  <svg class="sun" viewBox="0 0 100 100" aria-hidden="true">
+   <g stroke="#ffc400" stroke-width="7" stroke-linecap="round">
+    <line x1="50" y1="6" x2="50" y2="18"/><line x1="50" y1="82" x2="50" y2="94"/><line x1="6" y1="50" x2="18" y2="50"/><line x1="82" y1="50" x2="94" y2="50"/>
+    <line x1="19" y1="19" x2="27" y2="27"/><line x1="73" y1="73" x2="81" y2="81"/><line x1="81" y1="19" x2="73" y2="27"/><line x1="27" y1="73" x2="19" y2="81"/>
+   </g>
+   <circle cx="50" cy="50" r="24" fill="#ffc400"/>
+  </svg>
+  <div>
+   <h1 class="es" style="color:var(--red)">¡Vamos, Koren!</h1>
+   <p class="sub">מתרגלים את המילים שלך, במשפטים מספרד</p>
+  </div>
+  <div class="stats">
+   <div class="stat"><b id="sStreak">0</b><span>ימים ברצף</span></div>
+   <div class="stat"><b id="sXp">0</b><span>XP</span></div>
+   <div class="stat"><b id="sKnown">0</b><span>מילים שנלמדו</span></div>
+  </div>
+ </div>
+</header>
+
+<main>
+ <div class="row">
+  <span>תרגום ל:</span>
+  <div class="seg" id="langSeg" role="group" aria-label="שפת תרגום">
+   <button data-l="he" aria-pressed="false">עברית</button>
+   <button data-l="en" aria-pressed="false">English</button>
+   <button data-l="mix" aria-pressed="false">מעורב</button>
+  </div>
+ </div>
+
+ <div class="modes">
+  <button class="mode big" data-m="mix"><span class="es">¡Empezamos!</span><b>שיעור מעורב</b><small>10 תרגילים מכל הסוגים, על כל הרשימה</small></button>
+  <button class="mode" data-m="words"><span class="es">Palabras</span><b>מילים</b><small>כל מילה לבד: זוגות, בחירה והקלדה</small></button>
+  <button class="mode" data-m="sent"><span class="es">Frases</span><b>משפטים</b><small>המילים בתוך משפטים: השלמה, בנייה והבנה</small></button>
+  <button class="mode" data-m="listen"><span class="es">Escuchar</span><b>הקשבה</b><small>שומעים ספרדית של ספרד ובוחרים</small></button>
+  <button class="mode" data-m="weak" id="weakBtn"><span class="es">Repaso</span><b>חזרה על טעויות</b><small id="weakNote"></small></button>
+ </div>
+
+ <section>
+  <div class="listhead">
+   <h2>הרשימה של קורן <span class="note" id="wCount"></span></h2>
+  </div>
+  <div class="row">
+   <div class="seg" id="filt" role="group" aria-label="סינון">
+    <button data-f="all" aria-pressed="true">הכל</button>
+    <button data-f="todo" aria-pressed="false">בתרגול</button>
+    <button data-f="done" aria-pressed="false">נלמדו</button>
+   </div>
+   <input type="search" id="q" placeholder="חיפוש בספרדית, עברית או אנגלית" aria-label="חיפוש מילה" style="flex:1 1 220px;width:auto">
+  </div>
+  <div class="legend"><span><span class="chk" aria-pressed="true" style="display:inline-grid;width:22px;height:22px;font-size:13px;vertical-align:middle">✓</span> סמנו מילה שכבר יודעים, והיא תצא מהשיעורים</span><span><span class="dots"><i class="on"></i><i class="on"></i><i></i><i></i><i></i></span> כמה המילה יושבת לפי התשובות בשיעורים (0 עד 5)</span></div>
+  <ul class="words" id="list"></ul>
+  <h2>הוספת מילה</h2>
+  <form class="add" id="addForm">
+   <input type="text" id="aEs" placeholder="ספרדית" dir="ltr" aria-label="ספרדית" required>
+   <input type="text" id="aHe" placeholder="עברית" aria-label="עברית" required>
+   <input type="text" id="aEn" placeholder="English" dir="ltr" aria-label="English">
+   <button class="btn" type="submit">הוספה</button>
+  </form>
+  <p class="note">העיגולים מתמלאים לבד: כל תשובה נכונה מוסיפה עיגול, וטעות מורידה שניים. ההתקדמות והסימונים נשמרים במכשיר שבו משחקים.</p>
+ </section>
+</main>
+
+<div id="lesson" role="dialog" aria-label="שיעור">
+ <div class="lbar">
+  <button class="close" id="quit" aria-label="יציאה מהשיעור">×</button>
+  <div class="prog"><i id="progI"></i></div>
+  <span class="xp" id="lxp">0 XP</span>
+ </div>
+ <div id="stage"></div>
+ <div class="foot" id="foot"><div class="in"><div class="fb" id="fb"></div><button class="btn" id="go" disabled>בדיקה</button></div></div>
+</div>
+
+<script>
+{
+// ---------- data ----------
+const WORDS = `espejo|el espejo|מראה|mirror
+encendida|encendida|דולקת (מופעלת)|on (switched on)
+revista|la revista|מגזין|magazine
+vete|¡vete!|לך מפה!|go away!
+cuidado|ten cuidado|תיזהר|be careful
+parate|¡párate!|עצור! / קום!|stop! / stand up!
+asiento|el asiento|מושב, כיסא|seat
+descubrir|descubrir|לגלות|to discover
+cuidan|cuidan|מטפלים ב, דואגים ל|they look after
+tiempolibre|el tiempo libre|זמן פנוי|free time
+casarte|casarte conmigo|להתחתן איתי|to marry me
+enamorado|enamorado|מאוהב|in love
+soldado|el soldado|חייל|soldier
+licencia|la licencia|רישיון|licence
+agradable|agradable|נעים, נחמד|pleasant, nice
+firmar|firmar|לחתום|to sign
+paginas|las páginas|דפים|pages
+oracion|la oración|משפט; תפילה|sentence; prayer
+aunno|aún no|עדיין לא|not yet
+viaje|el viaje|טיול, נסיעה|trip
+ejercito|el ejército|צבא|army
+hasta|hasta|עד|until
+intentar|intentar|לנסות|to try
+oveja|la oveja|כבשה|sheep
+aficion|la afición|האוהדים|the fans
+apasionada|apasionada|נלהבת|passionate
+suave|suave|רך|soft
+educado|educado|מנומס|polite
+descuento|el descuento|הנחה|discount
+sihay|si hay|אם יש|if there is
+horario|el horario|לוח זמנים|schedule
+regresar|regresar|לחזור|to return
+vuelo|el vuelo|טיסה|flight
+boda|la boda|חתונה|wedding
+oro|el oro|זהב|gold
+servicios|los servicios|שירותים|toilets
+apellido|el apellido|שם משפחה|surname
+casitodo|casi todo|כמעט הכל|almost everything
+venta|la venta|מכירה, מבצע|sale
+sinduda|sin duda|בלי ספק, בהחלט|without a doubt
+enfadado|enfadado|כועס|angry
+romper|romper|לשבור|to break
+invitados|los invitados|אורחים|guests
+seco|seco|יבש|dry
+mojadas|mojadas|רטובות|wet
+vacio|vacío|ריק|empty
+evitar|evitar|להימנע מ|to avoid
+tambor|el tambor|תוף|drum
+creer|creer|להאמין|to believe
+miel|la miel|דבש|honey
+sortija|la sortija|טבעת|ring
+puente|el puente|גשר|bridge
+estardeacuerdo|estar de acuerdo|להסכים|to agree
+mentira|la mentira|שקר|lie
+serpiente|la serpiente|נחש|snake
+vista|la vista|נוף|view
+pobre|pobre|עני|poor
+propio|propio|של עצמו|own
+flores|las flores silvestres|פרחי בר|wildflowers
+broma|la broma|בדיחה|joke
+amanecer|el amanecer|זריחה|sunrise
+dale|¡dale!|קדימה!|go on!
+foco|el foco|ריכוז, פוקוס|focus
+quemono|¡qué mono!|איזה חמוד!|how cute!
+operada|operada|עברה ניתוח|operated on
+tatuaje|el tatuaje|קעקוע|tattoo
+uvas|las uvas|ענבים|grapes
+yendo|yendo|הולך (עכשיו)|going
+sobresale|sobresale|בולט|stands out
+todofatal|todo fatal|הכל נורא|everything's awful
+conocido|conocido|מוכר, ידוע|well-known
+charlas|las charlas|שיחות|chats, talks
+peso|el peso|משקל|weight
+colina|la colina|גבעה|hill
+deacuerdo|de acuerdo|בסדר, מסכים|agreed, OK
+principio|el principio|התחלה|beginning
+nacimiento|el nacimiento|לידה|birth
+ladron|el ladrón|גנב|thief
+asqueroso|asqueroso|מגעיל|disgusting
+esoocurrio|eso ocurrió|זה קרה|that happened
+vender|vender|למכור|to sell
+listo|listo|מוכן; חכם|ready; clever
+entrenador|el entrenador|מאמן|coach
+bigote|el bigote|שפם|moustache
+gastar|gastar|לבזבז, להוציא כסף|to spend
+pimienta|la pimienta|פלפל שחור|pepper
+consejo|el consejo|עצה|advice
+alrededor|alrededor|מסביב|around
+presente|el presente|הווה|present
+futuro|el futuro|עתיד|future
+llevar|llevar|לקחת, לשאת|to take, to carry
+llegar|llegar|להגיע|to arrive
+trepar|trepar|לטפס|to climb
+piel|la piel|עור, פרווה|skin, fur
+barro|el barro|בוץ|mud
+navegar|navegar|להפליג|to sail
+deberia|debería|כדאי ש..., צריך|should
+obrero|el obrero|פועל|worker
+salvaje|salvaje|פראי|wild
+todavia|todavía|עדיין|still, yet
+esperoque|espero que|אני מקווה ש|I hope that
+duena|la dueña|הבעלים (נקבה)|owner
+sonrie|sonríe|מחייכת|she smiles
+cargar|cargar|לסחוב|to carry
+madera|la madera|עץ (חומר)|wood
+vendedor|el vendedor|איש מכירות|salesman
+arete|el arete|עגיל|earring
+gratis|gratis|חינם|free (no cost)
+velero|el velero|סירת מפרש|sailboat
+quitar|quitar|להסיר, להוריד|to remove
+mover|mover|להזיז|to move
+gozar|gozar|ליהנות|to enjoy
+sendero|el sendero|שביל|path, trail
+secae|se cae|נופל/ת|falls
+cerebro|el cerebro|מוח|brain
+nacer|nacer|להיוולד|to be born
+palido|pálido|חיוור|pale
+reirse|reírse|לצחוק|to laugh
+sangre|la sangre|דם|blood
+pelo|el pelo|שיער|hair
+gravemente|gravemente|באופן חמור, קשה|seriously, badly
+molesto|molesto|מעצבן; מוטרד|annoying; annoyed
+caerte|caerte|ליפול (אתה)|to fall (you)
+medebes|me debes|אתה חייב לי|you owe me
+compartir|compartir|לחלוק, לשתף|to share
+herida|la herida|פצע|wound
+golpe|el golpe|מכה|blow, bump
+rubio|rubio|בלונדיני|blond
+moreno|moreno|שחור שיער|dark-haired
+castano|castaño|חום שיער|brown-haired
+corto|corto|קצר|short
+liso|liso|חלק (שיער)|straight (hair)
+globo|el globo|בלון|balloon
+patinar|patinar|להחליק (בגלגיליות או על קרח)|to skate
+bateria|la batería|מערכת תופים|drum kit
+payaso|el payaso|ליצן|clown
+mientras|mientras|בזמן ש|while
+zanahoria|la zanahoria|גזר|carrot
+armario|el armario|ארון|wardrobe
+posteres|los pósteres|פוסטרים|posters
+tijeras|las tijeras|מספריים|scissors
+rosado|rosado|ורוד|pink
+avenida|la avenida|שדרה|avenue
+profundo|profundo|עמוק|deep
+calido|cálido|חם (נעים)|warm
+clima|el clima|אקלים, מזג אוויר|climate, weather
+alquilar|alquilar|לשכור, להשכיר|to rent
+empacar|empacar|לארוז|to pack
+ahorrar|ahorrar|לחסוך|to save (money)
+autopista|la autopista|כביש מהיר|motorway
+ascensor|el ascensor|מעלית|lift
+subir|subir|לעלות, לטפס|to go up, to climb
+guia|la guía|מדריך (ספר)|guidebook
+techo|el techo|תקרה, גג|ceiling, roof
+estantes|los estantes|מדפים|shelves
+ventilador|el ventilador|מאוורר|fan
+tortilla|la tortilla|טורטייה (חביתת תפוחי אדמה)|Spanish omelette
+garaje|el garaje|חניה, מוסך|garage
+lavabo|el lavabo|כיור|washbasin
+fregadero|el fregadero|כיור (במטבח)|kitchen sink
+joyas|las joyas|תכשיטים|jewellery
+pasillo|el pasillo|מסדרון|corridor
+gritar|gritar|לצעוק|to shout
+porton|el portón|שער|gate
+estado|el estado|מצב|condition, state
+vestidos|vestidos|לבושים|dressed
+acabasde|acabas de|הרגע (אתה)...|you have just
+comova|¿cómo va todo?|איך הולך?|how's it going?
+pedazos|los pedazos|חתיכות|pieces
+olor|el olor|ריח|smell
+asunto|el asunto|עניין, נושא|matter, issue
+sucedio|sucedió|קרה|happened
+enterarme|enterarme|לגלות, לשמוע על|to find out
+salida|la salida|יציאה|exit
+sobre|el sobre|מעטפה|envelope
+hecho|el hecho|עובדה|fact
+anadir|añadir|להוסיף|to add
+trampa|la trampa|מלכודת, תרגיל|trap, trick
+software|el software|תוכנה|software
+suceder|suceder|לקרות|to happen
+multitud|la multitud|קהל|crowd
+senal|la señal|סימן, תמרור|sign, signal
+vaya|¡vaya!|וואו!|wow!
+estrellas|las estrellas|כוכבים|stars
+meta|la meta|מטרה; קו סיום|goal; finish line
+rana|la rana|צפרדע|frog
+sandia|la sandía|אבטיח|watermelon
+horno|el horno|תנור|oven
+avanzar|avanzar|להתקדם|to move forward
+epoca|la época|תקופה|era, period
+soltero|soltero|רווק|single
+jalea|la jalea|ג'לי, ריבה|jelly
+crecer|crecer|לגדול|to grow
+manta|la manta|שמיכה|blanket
+ninera|la niñera|בייביסיטר|babysitter
+cualquier|cualquier|כל, איזשהו|any
+arana|la araña|עכביש|spider
+criados|los criados|משרתים|servants
+nivel|el nivel|רמה, שלב|level
+lana|la lana|צמר|wool
+pepino|el pepino|מלפפון|cucumber
+sur|el sur|דרום|south
+norte|el norte|צפון|north
+ancha|ancha|רחבה|wide
+cuadras|las cuadras|בלוקים (של רחובות)|blocks
+anden|el andén|רציף|platform
+quesignifica|¿qué significa eso?|מה זה אומר?|what does that mean?
+toalla|la toalla|מגבת|towel
+cuero|el cuero|עור (של חיות)|leather
+esquina|la esquina|פינה|corner
+subirse|subirse|לעלות (לאוטובוס)|to get on
+retraso|el retraso|עיכוב, איחור|delay
+significar|significar|להיות פירושו|to mean
+instinto|el instinto|אינסטינקט|instinct
+escalera|la escalera|מדרגות; סולם|stairs; ladder
+circulos|en círculos|במעגלים|in circles
+sonrio|sonrío|אני מחייך|I smile
+derramar|derramar|לשפוך|to spill
+diseno|el diseño|עיצוב|design
+algodon|el algodón|כותנה|cotton
+titulo|el título|תואר, תעודה|degree, title
+adivinar|adivinar|לנחש|to guess
+cierto|cierto|נכון|true
+tratar|tratar|לנסות|to try
+bolsillo|el bolsillo|כיס|pocket
+volverme|volverme|להפוך ל|to become
+arreglado|arreglado|מסודר, מגונדר|dressed up, tidy
+apuras|te apuras|אתה ממהר|you hurry
+cortar|cortar|לחתוך|to cut
+sumar|sumar|לחבר (במתמטיקה)|to add up
+imprimir|imprimir|להדפיס|to print
+incluso|incluso|אפילו|even`;
+
+const SENTS = `Me miro en el {espejo} antes de salir.|אני מסתכל במראה לפני שאני יוצא.|I look in the mirror before going out.
+La luz de la cocina está {encendida}.|האור במטבח דולק.|The kitchen light is on.
+Leo una {revista} en mi {asiento} del tren.|אני קורא מגזין במושב שלי ברכבת.|I'm reading a magazine in my seat on the train.
+¡{Vete#vete}! No quiero hablar contigo ahora.|לך מפה! אני לא רוצה לדבר איתך עכשיו.|Go away! I don't want to talk to you now.
+{Ten cuidado#cuidado} con el perro, no es muy simpático.|תיזהר מהכלב, הוא לא כל כך נחמד.|Be careful with the dog, he isn't very friendly.
+¡{Párate#parate}! El semáforo está en rojo.|עצור! הרמזור אדום.|Stop! The light is red.
+Mi abuela quiere {descubrir} el {sur} de España.|סבתא שלי רוצה לגלות את דרום ספרד.|My grandmother wants to discover the south of Spain.
+Mis padres {cuidan} a la {oveja} de los vecinos.|ההורים שלי מטפלים בכבשה של השכנים.|My parents look after the neighbours' sheep.
+En mi {tiempo libre} toco la {batería}.|בזמן הפנוי שלי אני מנגן בתופים.|In my free time I play the drums.
+¿Quieres {casarte conmigo#casarte}? Tengo una {sortija} para ti.|את רוצה להתחתן איתי? יש לי טבעת בשבילך.|Will you marry me? I have a ring for you.
+Mi hermano está {enamorado} de una chica de su clase.|אח שלי מאוהב בבחורה מהכיתה שלו.|My brother is in love with a girl in his class.
+El {soldado} vuelve a casa después de un año en el {ejército}.|החייל חוזר הביתה אחרי שנה בצבא.|The soldier comes home after a year in the army.
+Mi prima ya tiene la {licencia} de conducir.|לבת הדודה שלי כבר יש רישיון נהיגה.|My cousin already has her driving licence.
+Hace un día muy {agradable}, vamos al parque.|יום נעים מאוד, בוא נלך לפארק.|It's a really nice day, let's go to the park.
+Tienes que {firmar} en todas las {páginas}.|אתה צריך לחתום על כל הדפים.|You have to sign on every page.
+Escribe una {oración} con cada palabra nueva.|כתוב משפט עם כל מילה חדשה.|Write a sentence with each new word.
+¿Has terminado los deberes? {Aún no}.|סיימת את שיעורי הבית? עדיין לא.|Have you finished your homework? Not yet.
+El {viaje} a Madrid dura dos horas en tren.|הנסיעה למדריד לוקחת שעתיים ברכבת.|The trip to Madrid takes two hours by train.
+La tienda está abierta {hasta} las diez de la noche.|החנות פתוחה עד עשר בלילה.|The shop is open until ten at night.
+Voy a {intentar} hablar solo en español hoy.|אני הולך לנסות לדבר רק בספרדית היום.|I'm going to try to speak only Spanish today.
+La {afición} del Betis es muy {apasionada}.|האוהדים של בטיס נלהבים מאוד.|Betis fans are very passionate.
+Esta {manta} es muy {suave}.|השמיכה הזאת רכה מאוד.|This blanket is very soft.
+Tu amigo es muy {educado}, siempre dice gracias.|החבר שלך מאוד מנומס, הוא תמיד אומר תודה.|Your friend is very polite, he always says thank you.
+Con el {descuento}, los zapatos cuestan solo veinte euros.|עם ההנחה, הנעליים עולות רק עשרים יורו.|With the discount, the shoes cost only twenty euros.
+{Si hay} {tortilla}, quiero un trozo.|אם יש טורטייה, אני רוצה חתיכה.|If there's tortilla, I want a piece.
+Mira el {horario} del tren en la estación.|תסתכל על לוח הזמנים של הרכבת בתחנה.|Check the train schedule at the station.
+Mañana tenemos que {regresar} en el {vuelo} de las ocho.|מחר אנחנו צריכים לחזור בטיסה של שמונה.|Tomorrow we have to go back on the eight o'clock flight.
+En la {boda} había más de cien {invitados}.|בחתונה היו יותר ממאה אורחים.|There were over a hundred guests at the wedding.
+El collar de mi madre es de {oro}.|השרשרת של אמא שלי עשויה מזהב.|My mother's necklace is made of gold.
+Perdone, ¿dónde están los {servicios}?|סליחה, איפה השירותים?|Excuse me, where are the toilets?
+¿Cuál es tu {apellido}?|מה שם המשפחה שלך?|What's your surname?
+Ya he guardado {casi todo} en la maleta.|כבר הכנסתי כמעט הכל למזוודה.|I've already put almost everything in the suitcase.
+La {venta} de entradas empieza mañana.|מכירת הכרטיסים מתחילה מחר.|Ticket sales start tomorrow.
+Es, {sin duda}, la mejor película del año.|זה, בלי ספק, הסרט הכי טוב של השנה.|It's without a doubt the best film of the year.
+Mi padre está {enfadado} porque he {roto#romper} un plato.|אבא שלי כועס כי שברתי צלחת.|My dad is angry because I broke a plate.
+La toalla está {seca#seco}, pero las camisetas siguen {mojadas}.|המגבת יבשה, אבל החולצות עדיין רטובות.|The towel is dry, but the T-shirts are still wet.
+La nevera está {vacía#vacio}, tenemos que ir al súper.|המקרר ריק, אנחנו צריכים ללכת לסופר.|The fridge is empty, we need to go to the supermarket.
+Quiero {evitar} la {autopista} porque hay mucho tráfico.|אני רוצה להימנע מהכביש המהיר כי יש הרבה תנועה.|I want to avoid the motorway because there's a lot of traffic.
+El niño toca el {tambor} en el desfile.|הילד מתופף על תוף במצעד.|The boy plays the drum in the parade.
+No puedo {creer} que sea verdad.|אני לא מאמין שזה נכון.|I can't believe it's true.
+Me gusta el yogur con {miel}.|אני אוהב יוגורט עם דבש.|I like yoghurt with honey.
+Cruzamos el {puente} a pie.|חצינו את הגשר ברגל.|We crossed the bridge on foot.
+No {estoy de acuerdo#estardeacuerdo} contigo.|אני לא מסכים איתך.|I don't agree with you.
+Eso es una {mentira}, ¡no me lo creo!|זה שקר, אני לא מאמין!|That's a lie, I don't believe it!
+Hay una {serpiente} debajo de la piedra.|יש נחש מתחת לאבן.|There's a snake under the rock.
+Desde la {colina} hay una {vista} preciosa.|מהגבעה יש נוף מהמם.|From the hill there's a beautiful view.
+Es un pueblo {pobre}, pero la gente es muy amable.|זה כפר עני, אבל האנשים מאוד נחמדים.|It's a poor village, but the people are very kind.
+Quiero tener mi {propia#propio} habitación.|אני רוצה חדר משלי.|I want to have my own room.
+En primavera el campo está lleno de {flores silvestres#flores}.|באביב השדה מלא פרחי בר.|In spring the countryside is full of wildflowers.
+No te enfades, solo era una {broma}.|אל תכעס, זאת הייתה רק בדיחה.|Don't get angry, it was only a joke.
+Nos levantamos temprano para ver el {amanecer} en la playa.|קמנו מוקדם לראות את הזריחה בחוף.|We got up early to watch the sunrise on the beach.
+¡{Dale#dale}! ¡Tú puedes!|קדימה! אתה יכול!|Go on! You can do it!
+Pon el {foco} en lo importante.|שים את הפוקוס על מה שחשוב.|Put the focus on what matters.
+¡{Qué mono#quemono}! ¿Es tu perro?|איזה חמוד! זה הכלב שלך?|How cute! Is that your dog?
+Mi tía está {operada} de la rodilla.|דודה שלי עברה ניתוח בברך.|My aunt has had knee surgery.
+Mi {entrenador} tiene un {tatuaje} en el brazo.|למאמן שלי יש קעקוע על היד.|My coach has a tattoo on his arm.
+En Nochevieja comemos doce {uvas}.|בערב השנה החדשה אוכלים שתים עשרה ענבים.|On New Year's Eve we eat twelve grapes.
+Estoy {yendo} al cole, hablamos luego.|אני בדרך לבית הספר, נדבר אחר כך.|I'm on my way to school, talk later.
+Ella {sobresale} en clase de matemáticas.|היא בולטת בשיעורי מתמטיקה.|She stands out in maths class.
+Hoy me ha salido {todo fatal}.|היום הכל הלך לי נורא.|Everything went wrong for me today.
+Es un cantante muy {conocido} en España.|זה זמר מאוד מוכר בספרד.|He's a very well-known singer in Spain.
+Me encantan nuestras {charlas} en el recreo.|אני מת על השיחות שלנו בהפסקה.|I love our chats at break time.
+El médico me ha preguntado mi {peso}.|הרופא שאל אותי מה המשקל שלי.|The doctor asked me my weight.
+¿Vamos al cine a las seis? {De acuerdo#deacuerdo}.|נלך לקולנוע בשש? בסדר.|Shall we go to the cinema at six? OK.
+Al {principio} el español era difícil, pero ahora me gusta.|בהתחלה ספרדית הייתה קשה, אבל עכשיו אני אוהב אותה.|At the beginning Spanish was hard, but now I like it.
+Celebramos el {nacimiento} de mi sobrina.|חגגנו את הלידה של האחיינית שלי.|We celebrated my niece's birth.
+La policía ha cogido al {ladrón}.|המשטרה תפסה את הגנב.|The police have caught the thief.
+¡Qué {asqueroso}! Hay una {araña} en la sopa.|איכס! יש עכביש במרק.|How disgusting! There's a spider in the soup.
+Nadie sabe por qué {eso ocurrió}.|אף אחד לא יודע למה זה קרה.|Nobody knows why that happened.
+Quiero {vender} mi bici vieja.|אני רוצה למכור את האופניים הישנים שלי.|I want to sell my old bike.
+¿Estás {listo}? Nos vamos ya.|אתה מוכן? אנחנו יוצאים כבר.|Are you ready? We're leaving now.
+Mi abuelo tiene un {bigote} blanco muy grande.|לסבא שלי יש שפם לבן גדול מאוד.|My grandfather has a very big white moustache.
+No quiero {gastar} todo mi dinero, prefiero {ahorrar}.|אני לא רוצה לבזבז את כל הכסף שלי, אני מעדיף לחסוך.|I don't want to spend all my money, I'd rather save.
+¿Me pasas la sal y la {pimienta}?|תעביר לי את המלח והפלפל?|Can you pass me the salt and pepper?
+Te doy un {consejo}: estudia un poco cada día.|אני נותן לך עצה: תלמד קצת כל יום.|Here's some advice: study a little every day.
+Los niños corren {alrededor} de la mesa.|הילדים רצים מסביב לשולחן.|The children run around the table.
+Hoy estudiamos el {presente} y el {futuro}.|היום לומדים את ההווה ואת העתיד.|Today we're studying the present and the future.
+¿Puedes {llevar} esta caja al coche?|אתה יכול לקחת את הקופסה הזאת לאוטו?|Can you take this box to the car?
+El tren va a {llegar} con {retraso}.|הרכבת תגיע באיחור.|The train is going to arrive late.
+Al gato le encanta {trepar} a los árboles.|החתול אוהב לטפס על עצים.|The cat loves climbing trees.
+Usa crema, el sol daña la {piel}.|תשים קרם, השמש מזיקה לעור.|Use sun cream, the sun damages your skin.
+Después de la lluvia, el {sendero} está lleno de {barro}.|אחרי הגשם, השביל מלא בוץ.|After the rain, the path is full of mud.
+Este verano vamos a {navegar} en un {velero}.|הקיץ אנחנו הולכים להפליג בסירת מפרש.|This summer we're going sailing on a sailboat.
+{Debería} estudiar más para el examen.|כדאי שאלמד יותר למבחן.|I should study more for the exam.
+El {obrero} sube por la {escalera}.|הפועל עולה בסולם.|The worker climbs the ladder.
+En África hay muchos animales {salvajes#salvaje}.|באפריקה יש הרבה חיות פרא.|There are lots of wild animals in Africa.
+{Todavía} no he comido.|עדיין לא אכלתי.|I still haven't eaten.
+{Espero que} te guste el regalo.|אני מקווה שתאהב את המתנה.|I hope you like the present.
+La {dueña} del perro {sonríe}.|הבעלים של הכלב מחייכת.|The dog's owner smiles.
+No puedo {cargar} con todas estas bolsas.|אני לא יכול לסחוב את כל השקיות האלה.|I can't carry all these bags.
+La mesa es de {madera}.|השולחן עשוי מעץ.|The table is made of wood.
+El {vendedor} me ha hecho un {descuento}.|איש המכירות נתן לי הנחה.|The salesman gave me a discount.
+He perdido un {arete} en el parque.|איבדתי עגיל בפארק.|I lost an earring in the park.
+La entrada al museo es {gratis} los domingos.|הכניסה למוזיאון בחינם בימי ראשון.|Entry to the museum is free on Sundays.
+Por favor, {quita#quitar} tus cosas de la mesa.|בבקשה, תוריד את הדברים שלך מהשולחן.|Please take your things off the table.
+Ayúdame a {mover} el sofá.|תעזור לי להזיז את הספה.|Help me move the sofa.
+Vamos a {gozar} del sol en la playa.|בוא ניהנה מהשמש בחוף.|Let's enjoy the sun at the beach.
+Cuidado, la niña {se cae} de la bici.|זהירות, הילדה נופלת מהאופניים.|Careful, the girl is falling off the bike.
+El {cerebro} necesita dormir bien.|המוח צריך שינה טובה.|The brain needs good sleep.
+Mi primo pequeño va a {nacer} en mayo.|בן הדוד הקטן שלי ייוולד במאי.|My little cousin is going to be born in May.
+Estás muy {pálido}, ¿te encuentras bien?|אתה מאוד חיוור, אתה מרגיש טוב?|You're very pale, are you feeling OK?
+No puedo parar de {reírme#reirse} con ese {payaso}.|אני לא יכול להפסיק לצחוק מהליצן הזה.|I can't stop laughing at that clown.
+Le sale {sangre} de la {herida}.|יוצא לו דם מהפצע.|Blood is coming out of his wound.
+Mi madre es {rubia#rubio}, pero mi padre es {moreno}.|אמא שלי בלונדינית, אבל אבא שלי שחור שיער.|My mum is blonde, but my dad is dark-haired.
+Mi hermana tiene el {pelo} {liso}.|לאחותי יש שיער חלק.|My sister has straight hair.
+Mi amigo tiene el pelo {castaño} y {corto}.|לחבר שלי יש שיער חום וקצר.|My friend has short brown hair.
+Está {gravemente} herido después del accidente.|הוא פצוע קשה אחרי התאונה.|He's seriously injured after the accident.
+Ese ruido es muy {molesto}.|הרעש הזה מאוד מעצבן.|That noise is really annoying.
+Agárrate fuerte para no {caerte}.|תחזיק חזק כדי לא ליפול.|Hold on tight so you don't fall.
+Te he pagado la entrada, ¡{me debes} diez euros!|שילמתי לך על הכרטיס, אתה חייב לי עשרה יורו!|I paid for your ticket, you owe me ten euros!
+Tenemos que {compartir} la pizza.|אנחנו צריכים לחלוק את הפיצה.|We have to share the pizza.
+Me he dado un {golpe} en la cabeza.|קיבלתי מכה בראש.|I've banged my head.
+El niño llora porque se le ha escapado el {globo}.|הילד בוכה כי הבלון ברח לו.|The boy is crying because his balloon got away.
+En invierno vamos a {patinar} sobre hielo.|בחורף אנחנו הולכים להחליק על הקרח.|In winter we go ice skating.
+Escucho música {mientras} estudio.|אני מקשיב למוזיקה בזמן שאני לומד.|I listen to music while I study.
+A los conejos les gusta la {zanahoria}.|ארנבים אוהבים גזר.|Rabbits like carrots.
+Guarda la ropa en el {armario}.|תכניס את הבגדים לארון.|Put the clothes away in the wardrobe.
+Tengo {pósteres} de fútbol en mi habitación.|יש לי פוסטרים של כדורגל בחדר.|I have football posters in my room.
+Corta el papel con las {tijeras}.|תחתוך את הנייר עם המספריים.|Cut the paper with the scissors.
+Mi hermana pequeña quiere un vestido {rosado}.|אחותי הקטנה רוצה שמלה ורודה.|My little sister wants a pink dress.
+Vivimos en una {avenida} muy {ancha}.|אנחנו גרים בשדרה מאוד רחבה.|We live on a very wide avenue.
+No nades ahí, el agua es muy {profunda#profundo}.|אל תשחה שם, המים עמוקים מאוד.|Don't swim there, the water is very deep.
+En Málaga el {clima} es {cálido} todo el año.|במלגה האקלים חם כל השנה.|In Málaga the climate is warm all year round.
+Vamos a {alquilar} un piso en la playa.|אנחנו הולכים לשכור דירה ליד הים.|We're going to rent a flat at the beach.
+Esta noche tengo que {empacar} para el {viaje}.|הלילה אני צריך לארוז לטיול.|Tonight I have to pack for the trip.
+Vivo en el quinto piso, así que cojo el {ascensor}.|אני גר בקומה החמישית, אז אני לוקח מעלית.|I live on the fifth floor, so I take the lift.
+Me gusta {subir} montañas los fines de semana.|אני אוהב לטפס על הרים בסופי שבוע.|I like climbing mountains at weekends.
+Compramos una {guía} de Barcelona.|קנינו מדריך של ברצלונה.|We bought a guidebook to Barcelona.
+El {ventilador} del {techo} hace mucho ruido.|המאוורר בתקרה עושה הרבה רעש.|The ceiling fan makes a lot of noise.
+Pon los libros en los {estantes}.|שים את הספרים על המדפים.|Put the books on the shelves.
+Mi abuela hace la mejor {tortilla} de patatas.|סבתא שלי מכינה את טורטיית תפוחי האדמה הכי טובה.|My grandma makes the best potato omelette.
+El coche está en el {garaje}.|האוטו בחניה.|The car is in the garage.
+Lávate las manos en el {lavabo}.|תשטוף ידיים בכיור.|Wash your hands in the washbasin.
+Hay muchos platos sucios en el {fregadero}.|יש הרבה כלים מלוכלכים בכיור.|There are lots of dirty dishes in the sink.
+Mi tía guarda sus {joyas} en una caja de {madera}.|דודה שלי שומרת את התכשיטים שלה בקופסת עץ.|My aunt keeps her jewellery in a wooden box.
+No corras por el {pasillo}.|אל תרוץ במסדרון.|Don't run in the corridor.
+No hace falta {gritar}, te oigo bien.|אין צורך לצעוק, אני שומע אותך טוב.|There's no need to shout, I can hear you fine.
+Cierra el {portón} del jardín, por favor.|תסגור את השער של הגינה, בבקשה.|Close the garden gate, please.
+El coche está en muy buen {estado}.|האוטו במצב טוב מאוד.|The car is in very good condition.
+Los niños ya están {vestidos} para la fiesta.|הילדים כבר לבושים למסיבה.|The children are already dressed for the party.
+¿{Acabas de#acabasde} llegar?|הרגע הגעת?|Have you just arrived?
+¡Hola! ¿{Cómo va todo#comova}?|היי! איך הולך?|Hi! How's it going?
+El plato se ha roto en mil {pedazos}.|הצלחת נשברה לאלף חתיכות.|The plate broke into a thousand pieces.
+¡Qué buen {olor} sale del {horno}!|איזה ריח טוב יוצא מהתנור!|What a lovely smell is coming from the oven!
+Tenemos que hablar de un {asunto} importante.|אנחנו צריכים לדבר על עניין חשוב.|We need to talk about an important matter.
+Nadie sabe qué {sucedió} anoche.|אף אחד לא יודע מה קרה אתמול בלילה.|Nobody knows what happened last night.
+Acabo de {enterarme} de la noticia.|הרגע שמעתי על החדשה.|I've just found out about the news.
+La {salida} está al final del {pasillo}.|היציאה נמצאת בסוף המסדרון.|The exit is at the end of the corridor.
+Pon la carta en el {sobre}.|שים את המכתב במעטפה.|Put the letter in the envelope.
+Es un {hecho}: el sol sale por el este.|זאת עובדה: השמש זורחת במזרח.|It's a fact: the sun rises in the east.
+¿Puedes {añadir} un poco de {pimienta}?|אתה יכול להוסיף קצת פלפל?|Can you add a bit of pepper?
+¡Cuidado, es una {trampa}!|זהירות, זאת מלכודת!|Careful, it's a trap!
+Tengo que instalar un {software} nuevo para clase.|אני צריך להתקין תוכנה חדשה לשיעור.|I have to install new software for class.
+Eso puede {suceder} en {cualquier} momento.|זה יכול לקרות בכל רגע.|That can happen at any moment.
+Una {multitud} está {gritando#gritar} en la plaza.|קהל צועק בכיכר.|A crowd is shouting in the square.
+Para el coche, hay una {señal} de stop.|תעצור את האוטו, יש תמרור עצור.|Stop the car, there's a stop sign.
+¡{Vaya#vaya}! ¡Qué casa tan grande!|וואו! איזה בית גדול!|Wow! What a big house!
+Esta noche se ven muchas {estrellas}.|הלילה רואים הרבה כוכבים.|You can see lots of stars tonight.
+Mi {meta} es hablar español con fluidez.|המטרה שלי היא לדבר ספרדית שוטפת.|My goal is to speak Spanish fluently.
+Una {rana} salta en el lago.|צפרדע קופצת באגם.|A frog jumps in the lake.
+En verano comemos mucha {sandía}.|בקיץ אנחנו אוכלים הרבה אבטיח.|In summer we eat a lot of watermelon.
+Si practicas cada día, vas a {avanzar} de {nivel} rápido.|אם תתרגל כל יום, תעלה שלב מהר.|If you practise every day, you'll move up a level fast.
+En esa {época} no había móviles.|בתקופה ההיא לא היו טלפונים ניידים.|Back then there were no mobile phones.
+Mi tío todavía está {soltero}.|הדוד שלי עדיין רווק.|My uncle is still single.
+Desayuno pan con {jalea} de fresa.|אני אוכל לארוחת בוקר לחם עם ריבת תותים.|I have bread with strawberry jelly for breakfast.
+¡Cómo has {crecido#crecer}!|כמה גדלת!|How you've grown!
+Esta noche viene la {niñera} porque mis padres salen.|הלילה מגיעה הבייביסיטר כי ההורים שלי יוצאים.|Tonight the babysitter is coming because my parents are going out.
+En el palacio había muchos {criados}.|בארמון היו הרבה משרתים.|There were lots of servants in the palace.
+Este jersey es de {lana}.|הסוודר הזה עשוי מצמר.|This jumper is made of wool.
+Quiero una ensalada con {pepino} y {zanahoria}.|אני רוצה סלט עם מלפפון וגזר.|I want a salad with cucumber and carrot.
+En invierno hace mucho frío en el {norte}.|בחורף קר מאוד בצפון.|In winter it's very cold in the north.
+El cine está a tres {cuadras} de aquí.|הקולנוע נמצא שלושה בלוקים מכאן.|The cinema is three blocks from here.
+El tren sale del {andén} cuatro.|הרכבת יוצאת מרציף ארבע.|The train leaves from platform four.
+No entiendo esta palabra. ¿{Qué significa eso#quesignifica}?|אני לא מבין את המילה הזאת. מה זה אומר?|I don't understand this word. What does that mean?
+No olvides la {toalla} para la piscina.|אל תשכח את המגבת לבריכה.|Don't forget your towel for the pool.
+Me encanta tu chaqueta de {cuero}.|אני מת על מעיל העור שלך.|I love your leather jacket.
+Te espero en la {esquina}.|אני מחכה לך בפינה.|I'll wait for you on the corner.
+Tenemos que {subirnos#subirse} al autobús ya.|אנחנו צריכים לעלות לאוטובוס עכשיו.|We need to get on the bus now.
+Esta palabra puede {significar} dos cosas.|המילה הזאת יכולה להיות בעלת שתי משמעויות.|This word can mean two things.
+Los animales tienen un {instinto} muy fuerte.|לחיות יש אינסטינקט חזק מאוד.|Animals have a very strong instinct.
+Estamos perdidos, damos vueltas {en círculos}.|הלכנו לאיבוד, אנחנו מסתובבים במעגלים.|We're lost, we're going round in circles.
+Cuando veo a mi perro, {sonrío}.|כשאני רואה את הכלב שלי, אני מחייך.|When I see my dog, I smile.
+¡Uy! He {derramado#derramar} el zumo.|אופס! שפכתי את המיץ.|Oops! I've spilled the juice.
+Me gusta el {diseño} de esta camiseta de {algodón}.|אני אוהב את העיצוב של חולצת הכותנה הזאת.|I like the design of this cotton T-shirt.
+Mi hermana tiene un {título} de la universidad.|לאחותי יש תואר מהאוניברסיטה.|My sister has a university degree.
+¿Puedes {adivinar} cuántos años tengo?|אתה יכול לנחש בן כמה אני?|Can you guess how old I am?
+¿Es {cierto} que te vas a Madrid?|זה נכון שאתה נוסע למדריד?|Is it true that you're going to Madrid?
+Voy a {tratar} de llegar a tiempo.|אני אנסה להגיע בזמן.|I'll try to get there on time.
+No quiero {volverme} loco con tantos deberes.|אני לא רוצה להשתגע מכל כך הרבה שיעורי בית.|I don't want to go crazy with so much homework.
+¡Qué {arreglado} vas hoy! ¿Tienes una cita?|איזה מגונדר אתה היום! יש לך דייט?|You look so smart today! Do you have a date?
+Si {te apuras#apuras}, llegamos al tren.|אם תמהר, נספיק לרכבת.|If you hurry, we'll catch the train.
+¿Me ayudas a {cortar} el pan?|תעזור לי לחתוך את הלחם?|Will you help me cut the bread?
+Tienes que {sumar} todos los números.|אתה צריך לחבר את כל המספרים.|You have to add up all the numbers.
+Voy a {imprimir} las entradas.|אני הולך להדפיס את הכרטיסים.|I'm going to print the tickets.
+{Incluso} mi abuela sabe usar el móvil.|אפילו סבתא שלי יודעת להשתמש בטלפון.|Even my grandma knows how to use a mobile.
+Tengo las llaves en el {bolsillo}.|המפתחות אצלי בכיס.|I've got the keys in my pocket.`;
+
+// ---------- helpers ----------
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm = s => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-zñ0-9]/g, '').replace(/ñ/g,'n');
+const loose = s => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/^(el|la|los|las|un|una)\s+/,'').replace(/[¡!¿?.,;:]/g, '').replace(/\s+/g,' ').trim();
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const pick = a => a[Math.random() * a.length | 0];
+const today = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+const bare = es => es.replace(/^(el|la|los|las)\s+/i, '');
+
+const KEY = 'vamosKoren.v1';
+let store = { m: {}, xp: 0, streak: 0, last: '', lang: 'mix', custom: [], learned: {} };
+let filt = 'all';
+try { Object.assign(store, JSON.parse(localStorage.getItem(KEY)) || {}); } catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) {} };
+
+const BASE = WORDS.trim().split('\n').map(l => { const [k, es, he, en] = l.split('|'); return { k, es, he, en }; });
+let W = [], WK = {};
+const rebuild = () => { W = BASE.concat(store.custom); WK = {}; W.forEach(w => WK[w.k] = w); };
+rebuild();
+
+const S = SENTS.trim().split('\n').map(l => {
+  const [raw, he, en] = l.split('|');
+  const marks = [];
+  raw.replace(/\{([^}#]+)(?:#([^}]+))?\}/g, (m, surf, key) => {
+    let k = key || surf.toLowerCase();
+    if (!WK[k]) k = norm(k);
+    if (!WK[k]) console.warn('unknown word', surf);
+    marks.push({ surf, k });
+  });
+  const plain = raw.replace(/\{([^}#]+)(?:#[^}]+)?\}/g, '$1');
+  return { raw, plain, he, en, marks, keys: [...new Set(marks.map(x => x.k))] };
+});
+const SURFS = [...new Set(S.flatMap(s => s.marks.map(m => m.surf.toLowerCase())))];
+
+const mastery = k => (store.m[k] && store.m[k].s) || 0;
+const weight = k => { const r = store.m[k]; return r ? (6 - r.s) ** 2 : 30; };
+const wpick = (items, wf) => { const ws = items.map(wf), t = ws.reduce((a, b) => a + b, 0); let r = Math.random() * t; for (let i = 0; i < items.length; i++) { r -= ws[i]; if (r <= 0) return items[i]; } return items[items.length - 1]; };
+const mark = (k, ok) => { const r = store.m[k] || (store.m[k] = { s: 0, n: 0 }); r.n++; if (!ok) r.w = (r.w || 0) + 1; r.s = ok ? Math.min(5, r.s + 1) : Math.max(0, r.s - 2); };
+const isL = k => !!(store.learned && store.learned[k]);
+const weakList = () => W.filter(w => { const r = store.m[w.k]; return !isL(w.k) && r && r.w && r.s < 4; });
+const transHtml = (s, lang, on) => `<div class="trans${on ? ' on' : ''}" dir="rtl">${esc(s.he)}${lang === 'en' ? `<br><span dir="ltr">${esc(s.en)}</span>` : ''}</div>`;
+const tr = (o, lang) => lang === 'en' ? o.en || o.he : o.he;
+const dirOf = lang => lang === 'en' ? 'ltr' : 'rtl';
+const pickLang = () => store.lang === 'mix' ? (Math.random() < .5 ? 'he' : 'en') : store.lang;
+const sentHtml = s => esc(s.raw).replace(/\{([^}#]+)(?:#[^}]+)?\}/g, '<b>$1</b>');
+
+// ---------- speech ----------
+const TTS = 'speechSynthesis' in window;
+let voice = null;
+const loadVoice = () => { const v = speechSynthesis.getVoices(); voice = v.find(x => x.lang === 'es-ES') || v.find(x => /^es/i.test(x.lang)) || null; };
+if (TTS) { loadVoice(); speechSynthesis.onvoiceschanged = loadVoice; }
+const say = (t, slow) => { if (!TTS) return; try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t.replace(/[¡¿]/g, '')); u.lang = 'es-ES'; if (voice) u.voice = voice; u.rate = slow ? .7 : .92; speechSynthesis.speak(u); } catch (e) {} };
+const SPK = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9H3z"/><path d="M15.5 8.5a5 5 0 010 7M18 6a8.5 8.5 0 010 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>';
+
+// ---------- sounds ----------
+let ac = null;
+const beep = ok => { try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); const t = ac.currentTime; (ok ? [660, 880] : [220, 180]).forEach((f, i) => { const o = ac.createOscillator(), g = ac.createGain(); o.frequency.value = f; o.type = ok ? 'sine' : 'square'; g.gain.setValueAtTime(.08, t + i * .1); g.gain.exponentialRampToValueAtTime(.001, t + i * .1 + .18); o.connect(g).connect(ac.destination); o.start(t + i * .1); o.stop(t + i * .1 + .2); }); } catch (e) {} };
+
+// ---------- home ----------
+const renderStats = () => {
+  $('sXp').textContent = store.xp;
+  const y = new Date(); y.setDate(y.getDate() - 1);
+  const ys = y.getFullYear() + '-' + String(y.getMonth() + 1).padStart(2, '0') + '-' + String(y.getDate()).padStart(2, '0');
+  $('sStreak').textContent = (store.last === today() || store.last === ys) ? store.streak : 0;
+  $('sKnown').textContent = W.filter(w => isL(w.k)).length;
+  document.querySelectorAll('#filt button').forEach(b => b.setAttribute('aria-pressed', b.dataset.f === filt));
+  const wn = weakList().length;
+  $('weakBtn').disabled = !wn;
+  $('weakNote').textContent = wn ? `${wn} מילים שטעית בהן ועוד לא תיקנת` : 'נפתח אחרי שיהיו טעויות בשיעורים';
+  document.querySelectorAll('#langSeg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.l === store.lang));
+};
+const renderList = () => {
+  const q = loose($('q').value || ''), qh = ($('q').value || '').trim();
+  const rows = W.filter(w => (filt === 'all' || (filt === 'done') === isL(w.k)) && (!q || loose(w.es).includes(q) || w.he.includes(qh) || (w.en || '').toLowerCase().includes(qh.toLowerCase())));
+  const nl = W.filter(w => isL(w.k)).length;
+  $('wCount').textContent = `(${W.length} מילים, ${nl} נלמדו)`;
+  $('list').innerHTML = rows.map(w => {
+    const s = mastery(w.k);
+    const l = isL(w.k);
+    return `<li class="${l ? 'learned' : ''}"><button class="chk" data-learn="${esc(w.k)}" aria-pressed="${l}" aria-label="${esc(w.es)} נלמדה" title="${l ? 'נלמדה (לחיצה מחזירה לתרגול)' : 'סימון כנלמדה'}">✓</button><span class="es" lang="es"><b>${esc(w.es)}</b></span><span class="he">${esc(w.he)}</span><span class="en">${esc(w.en || '')}</span><span class="dots" title="${s} מתוך 5">${[1,2,3,4,5].map(i => `<i class="${i <= s ? 'on' : ''}"></i>`).join('')}</span>${w.custom ? `<button class="x" data-del="${esc(w.k)}" aria-label="מחיקת ${esc(w.es)}">×</button>` : '<span></span>'}</li>`;
+  }).join('');
+};
+addEventListener('claude:export', e => e.detail.setRows('#list', W.map(w => ({ 'ספרדית': w.es, 'עברית': w.he, 'English': w.en || '', 'נלמדה': isL(w.k) ? 'כן' : '', 'שליטה (0-5)': mastery(w.k) }))));
+
+$('langSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; store.lang = b.dataset.l; save(); renderStats(); });
+$('q').addEventListener('input', renderList);
+$('filt').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; filt = b.dataset.f; renderStats(); renderList(); });
+$('list').addEventListener('click', e => { const c = e.target.closest('[data-learn]'); if (c) { store.learned = store.learned || {}; const k = c.dataset.learn; if (store.learned[k]) delete store.learned[k]; else store.learned[k] = 1; save(); renderStats(); renderList(); return; } const b = e.target.closest('[data-del]'); if (!b) return; store.custom = store.custom.filter(w => w.k !== b.dataset.del); save(); rebuild(); renderList(); renderStats(); });
+$('addForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const es = $('aEs').value.trim(), he = $('aHe').value.trim(), en = $('aEn').value.trim();
+  if (!es || !he) return;
+  store.custom.push({ k: 'c' + Date.now(), es, he, en, custom: true }); save(); rebuild();
+  e.target.reset(); renderList(); renderStats();
+});
+document.querySelector('.modes').addEventListener('click', e => { const b = e.target.closest('.mode'); if (b) startLesson(b.dataset.m); });
+
+// ---------- exercise generation ----------
+const PLANS = {
+  mix: ['match', 'mc', 'mean', 'fill', 'rev', 'build', 'listen', 'fill', 'type', 'mean'],
+  words: ['match', 'mc', 'rev', 'type', 'mc', 'match', 'rev', 'type', 'mc', 'rev'],
+  sent: ['mean', 'fill', 'build', 'fill', 'mean', 'build', 'listen', 'fill', 'build', 'mean'],
+  listen: ['listen', 'listenw', 'listen', 'listenw', 'listen', 'build', 'listen', 'listenw'],
+  weak: ['match', 'mc', 'fill', 'rev', 'type', 'mean', 'fill', 'build', 'mc', 'type']
+};
+const makeLesson = mode => {
+  const open = W.filter(w => !isL(w.k));
+  let pool = open.length >= 8 ? open : W;
+  if (mode === 'weak') { const weak = weakList(); if (weak.length) pool = weak; }
+  const inPool = new Set(pool.map(w => w.k));
+  const usedW = new Set(), usedS = new Set();
+  const word = () => { const c = pool.filter(w => !usedW.has(w.k)); const w = wpick(c.length ? c : pool, x => weight(x.k)); usedW.add(w.k); return w; };
+  const sent = (maxLen) => {
+    let c = S.map((s, i) => i).filter(i => !usedS.has(i) && S[i].keys.some(k => inPool.has(k)));
+    if (maxLen) c = c.filter(i => S[i].plain.split(/\s+/).length <= maxLen);
+    if (!c.length) c = S.map((s, i) => i);
+    const i = wpick(c, i => S[i].keys.reduce((a, k) => a + weight(k), 0) / S[i].keys.length); usedS.add(i); return i;
+  };
+  const others = (n, not, from) => shuffle(from.filter(x => !not.includes(x))).slice(0, n);
+  return PLANS[mode].map(t => {
+    if ((t === 'listen' || t === 'listenw') && !TTS) t = t === 'listen' ? 'mean' : 'mc';
+    const lang = pickLang();
+    if (t === 'match') { const ks = []; for (let i = 0; i < 5; i++) { let w = word(); if (ks.includes(w.k)) { const c = open.filter(x => !ks.includes(x.k)); w = wpick(c.length ? c : W.filter(x => !ks.includes(x.k)), x => weight(x.k)); } ks.push(w.k); } return { t, ks, lang }; }
+    if (t === 'mc' || t === 'rev' || t === 'type' || t === 'listenw') {
+      const w = word(); const dis = others(3, [w.k], W.map(x => x.k)).filter(k => WK[k][lang === 'en' ? 'en' : 'he'] !== w[lang === 'en' ? 'en' : 'he']).slice(0, 3);
+      return { t, k: w.k, lang, opts: shuffle([w.k, ...dis]) };
+    }
+    if (t === 'mean' || t === 'listen') { const si = sent(); return { t, si, lang, opts: shuffle([si, ...others(2, [si], S.map((s, i) => i))]) }; }
+    if (t === 'fill') {
+      const si = sent(); const s = S[si]; const bi = s.marks.length > 1 ? s.marks.findIndex(m => m.k === wpick(s.keys, weight)) : 0;
+      const m = s.marks[Math.max(0, bi)]; const cap = /^[A-ZÁÉÍÓÚÑ]/.test(m.surf);
+      const dis = others(3, [m.surf.toLowerCase(), ...S[si].marks.map(x => x.surf.toLowerCase())], SURFS).map(x => cap ? x[0].toUpperCase() + x.slice(1) : x);
+      return { t, si, bi: Math.max(0, bi), lang, opts: shuffle([m.surf, ...dis]) };
+    }
+    if (t === 'build') {
+      const si = sent(10); const toks = tokens(S[si].plain);
+      const extra = tokens(S[others(1, [si], S.map((s, i) => i))[0]].plain).filter(x => !toks.some(y => y.toLowerCase() === x.toLowerCase()));
+      return { t, si, lang, tiles: shuffle([...toks, ...shuffle(extra).slice(0, 2)]) };
+    }
+  });
+};
+const tokens = s => s.replace(/[¡!¿?.,:;]/g, '').split(/\s+/).filter(Boolean);
+
+// ---------- lesson state ----------
+let L = null;      // {q:[], i, xp, ok, n, words:{k:ok}}
+let sel = null;    // current selection
+let phase = 'answer';
+const startLesson = mode => {
+  L = { mode, q: makeLesson(mode), i: 0, xp: 0, ok: 0, n: 0, words: {}, total: 0 };
+  L.total = L.q.length;
+  $('lesson').classList.add('on'); document.body.style.overflow = 'hidden';
+  renderEx();
+};
+const endLesson = () => { $('lesson').classList.remove('on'); document.body.style.overflow = ''; L = null; renderStats(); renderList(); };
+$('quit').addEventListener('click', endLesson);
+
+const setFoot = (cls, html, label, enabled) => {
+  $('foot').className = 'foot' + (cls ? ' ' + cls : '');
+  $('fb').innerHTML = html || '';
+  $('go').textContent = label; $('go').disabled = !enabled;
+};
+const progress = () => { $('progI').style.width = (Math.min(L.ok, L.total) / L.total * 100) + '%'; $('lxp').textContent = L.xp + ' XP'; };
+
+const optBtn = (val, html, dir) => `<button class="opt" data-v="${esc(val)}" ${dir ? `dir="${dir}"` : ''}>${html}</button>`;
+
+const renderEx = () => {
+  sel = null; phase = 'answer'; progress();
+  const ex = L.q[L.i]; const st = $('stage');
+  if (!ex) return renderEnd();
+  const lname = ex.lang === 'en' ? 'לאנגלית' : 'לעברית';
+  setFoot('', '', 'בדיקה', false);
+  if (ex.t === 'match') {
+    const ws = ex.ks.map(k => WK[k]);
+    st.innerHTML = `<p class="kind">התאמה</p><p class="q">התאם כל מילה לתרגום שלה</p><div class="pairs"><div class="col">${shuffle(ws).map(w => optBtn(w.k, `<span class="es" lang="es">${esc(bare(w.es))}</span>`)).join('')}</div><div class="col">${shuffle(ws).map(w => optBtn(w.k, esc(tr(w, ex.lang)), dirOf(ex.lang))).join('')}</div></div>`;
+    ex.done = 0; ex.err = 0; let a = null;
+    st.querySelectorAll('.col').forEach((col, ci) => col.addEventListener('click', e => {
+      const b = e.target.closest('.opt'); if (!b || b.classList.contains('done')) return;
+      if (ci === 0) say(WK[b.dataset.v].es);
+      if (a && a.ci === ci) a.b.setAttribute('aria-pressed', 'false');
+      if (!a || a.ci === ci) { a = { b, ci }; b.setAttribute('aria-pressed', 'true'); return; }
+      const other = a.b; a = null; other.setAttribute('aria-pressed', 'false');
+      if (other.dataset.v === b.dataset.v) { [other, b].forEach(x => x.classList.add('done')); mark(b.dataset.v, true); L.words[b.dataset.v] = L.words[b.dataset.v] ?? true; ex.done++; beep(true);
+        if (ex.done === 5) { const good = ex.err < 2; finish(good, good ? '' : 'היו כמה טעויות, נחזור על זה בהמשך'); }
+      } else { ex.err++; mark(b.dataset.v, false); mark(other.dataset.v, false); L.words[b.dataset.v] = false; L.words[other.dataset.v] = false; [other, b].forEach(x => { x.classList.add('wrong'); setTimeout(() => x.classList.remove('wrong'), 500); }); beep(false); }
+    }));
+    return;
+  }
+  if (ex.t === 'mc') {
+    const w = WK[ex.k];
+    st.innerHTML = `<p class="kind">מה פירוש המילה ${lname}?</p><div class="prompt"><button class="say" data-say="${esc(w.es)}" aria-label="השמעה">${SPK}</button><span class="big es" lang="es">${esc(w.es)}</span></div><div class="opts">${ex.opts.map(k => optBtn(k, esc(tr(WK[k], ex.lang)), dirOf(ex.lang))).join('')}</div>`;
+    say(w.es);
+  } else if (ex.t === 'listenw') {
+    st.innerHTML = `<p class="kind">הקשבה</p><p class="q">איזו מילה שמעת?</p><button class="say huge" data-say="${esc(WK[ex.k].es)}" aria-label="השמעה שוב">${SPK}</button><div class="opts">${ex.opts.map(k => optBtn(k, `<span class="es" lang="es">${esc(WK[k].es)}</span>`)).join('')}</div>`;
+    say(WK[ex.k].es);
+  } else if (ex.t === 'rev') {
+    const w = WK[ex.k];
+    st.innerHTML = `<p class="kind">איך אומרים בספרדית?</p><div class="prompt"><span class="big" dir="${dirOf(ex.lang)}">${esc(tr(w, ex.lang))}</span></div><div class="opts">${ex.opts.map(k => optBtn(k, `<span class="es" lang="es">${esc(WK[k].es)}</span>`)).join('')}</div>`;
+  } else if (ex.t === 'type') {
+    const w = WK[ex.k];
+    st.innerHTML = `<p class="kind">כתוב בספרדית (בלי להתעכב על טילדות)</p><div class="prompt"><span class="big" dir="${dirOf(ex.lang)}">${esc(tr(w, ex.lang))}</span></div><input type="text" id="typein" autocomplete="off" autocapitalize="off" spellcheck="false" lang="es" placeholder="escribe aquí..." aria-label="התשובה בספרדית"><p class="hint">מתחיל ב: <span class="es">${esc(bare(w.es).replace(/[¡¿]/g, '')[0])}...</span></p>`;
+    const inp = $('typein'); inp.focus();
+    inp.addEventListener('input', () => { sel = inp.value; $('go').disabled = !inp.value.trim(); });
+    inp.addEventListener('keydown', e => { if (e.key === 'Enter' && inp.value.trim()) $('go').click(); });
+  } else if (ex.t === 'mean') {
+    const s = S[ex.si];
+    st.innerHTML = `<p class="kind">מה פירוש המשפט ${lname}?</p><div class="prompt"><button class="say" data-say="${esc(s.plain)}" aria-label="השמעה">${SPK}</button><div><span class="big es" lang="es">${sentHtml(s)}</span>${transHtml(s, ex.lang)}</div></div><div class="opts">${ex.opts.map(i => optBtn(i, esc(tr(S[i], ex.lang)), dirOf(ex.lang))).join('')}</div>`;
+    say(s.plain);
+  } else if (ex.t === 'listen') {
+    st.innerHTML = `<p class="kind">הקשבה</p><p class="q">מה שמעת?</p><button class="say huge" data-say="${esc(S[ex.si].plain)}" aria-label="השמעה שוב">${SPK}</button><p class="hint" style="text-align:center"><button class="opt" data-slow="1" style="min-height:44px;padding:6px 14px">לאט יותר</button></p><div class="opts">${ex.opts.map(i => optBtn(i, `<span class="es" lang="es">${esc(S[i].plain)}</span>`)).join('')}</div>`;
+    say(S[ex.si].plain);
+  } else if (ex.t === 'fill') {
+    const s = S[ex.si]; let n = -1;
+    const html = esc(s.raw).replace(/\{([^}#]+)(?:#[^}]+)?\}/g, (m, surf) => (++n === ex.bi) ? '<span class="blank" id="blank">____</span>' : `<b>${surf}</b>`);
+    st.innerHTML = `<p class="kind">השלם את המשפט</p><div class="prompt"><div><div class="big es tapme" lang="es">${html}</div>${transHtml(s, ex.lang)}<div class="tapnote">לחיצה על המשפט מציגה את התרגום</div></div></div><div class="opts">${ex.opts.map(o => optBtn(o, `<span class="es" lang="es">${esc(o)}</span>`)).join('')}</div>`;
+  } else if (ex.t === 'build') {
+    const s = S[ex.si];
+    st.innerHTML = `<p class="kind">בנה את המשפט בספרדית</p><div class="prompt"><span class="big" dir="${dirOf(ex.lang)}">${esc(tr(s, ex.lang))}</span></div><div class="answer" id="ans" lang="es"></div><div class="bank" id="bank" lang="es">${ex.tiles.map((t, i) => `<button class="tile" data-i="${i}">${esc(t)}</button>`).join('')}</div>`;
+    sel = [];
+    const draw = () => { $('ans').innerHTML = sel.map(i => `<button class="tile" data-i="${i}">${esc(ex.tiles[i])}</button>`).join(''); $('bank').querySelectorAll('.tile').forEach(b => b.classList.toggle('used', sel.includes(+b.dataset.i))); $('go').disabled = !sel.length; };
+    $('bank').addEventListener('click', e => { const b = e.target.closest('.tile'); if (!b || phase !== 'answer' || sel.includes(+b.dataset.i)) return; sel.push(+b.dataset.i); say(ex.tiles[+b.dataset.i]); draw(); });
+    $('ans').addEventListener('click', e => { const b = e.target.closest('.tile'); if (!b || phase !== 'answer') return; sel = sel.filter(i => i !== +b.dataset.i); draw(); });
+    return;
+  }
+  st.querySelectorAll('[data-say]').forEach(b => b.addEventListener('click', () => say(b.dataset.say)));
+  st.querySelectorAll('.tapme').forEach(el => el.addEventListener('click', () => { st.querySelector('.trans')?.classList.toggle('on'); st.querySelector('.tapnote')?.remove(); }));
+  st.querySelector('[data-slow]')?.addEventListener('click', () => say(S[ex.si].plain, true));
+  const opts = st.querySelector('.opts');
+  opts?.addEventListener('click', e => {
+    const b = e.target.closest('.opt'); if (!b || phase !== 'answer') return;
+    opts.querySelectorAll('.opt').forEach(x => x.setAttribute('aria-pressed', x === b));
+    sel = b.dataset.v; $('go').disabled = false;
+    if (ex.t === 'rev' || ex.t === 'listenw') say(WK[sel].es);
+    if (ex.t === 'fill') $('blank').textContent = sel;
+  });
+};
+
+const check = () => {
+  const ex = L.q[L.i], st0 = $('stage'); let ok = false, right = '', keys = [];
+  if (ex.t === 'mc' || ex.t === 'rev' || ex.t === 'listenw') { ok = sel === ex.k; const w = WK[ex.k]; right = `<span class="es">${esc(w.es)}</span> = <span dir="auto">${esc(tr(w, ex.lang))}</span>`; keys = [ex.k]; }
+  else if (ex.t === 'type') { const w = WK[ex.k]; const alts = bare(w.es).split('/').map(loose); ok = alts.includes(loose(sel || '')) || loose(w.es) === loose(sel || ''); right = `<span class="es">${esc(w.es)}</span>`; keys = [ex.k]; }
+  else if (ex.t === 'mean' || ex.t === 'listen') { ok = +sel === ex.si; const s = S[ex.si]; right = `<span class="es">${esc(s.plain)}</span>${transHtml(s, ex.lang, 1)}`; keys = S[ex.si].keys; st0.querySelector('.trans')?.classList.add('on'); }
+  else if (ex.t === 'fill') { const s = S[ex.si], m = s.marks[ex.bi]; ok = sel === m.surf; right = `<span class="es">${esc(s.plain)}</span>${transHtml(s, ex.lang, 1)}`; keys = [m.k]; }
+  else if (ex.t === 'build') { const s = S[ex.si]; ok = loose(sel.map(i => ex.tiles[i]).join(' ')) === loose(tokens(s.plain).join(' ')); right = `<span class="es">${esc(s.plain)}</span>${transHtml(s, ex.lang, 1)}`; keys = s.keys; }
+  // mark options
+  document.querySelectorAll('#stage .opts .opt').forEach(b => {
+    const v = b.dataset.v;
+    const isRight = (ex.t === 'mean' || ex.t === 'listen') ? +v === ex.si : ex.t === 'fill' ? v === S[ex.si].marks[ex.bi].surf : v === ex.k;
+    if (isRight) b.classList.add('good'); else if (v === String(sel)) b.classList.add('wrong');
+  });
+  keys.forEach(k => { mark(k, ok); L.words[k] = (L.words[k] ?? true) && ok; });
+  if (ok && (ex.t === 'build' || ex.t === 'fill' || ex.t === 'listen')) say(S[ex.si].plain);
+  finish(ok, ok ? (ex.t === 'mc' || ex.t === 'rev' || ex.t === 'mean' ? '' : right) : 'התשובה הנכונה: ' + right);
+};
+
+const PRAISE = ['¡Muy bien!', '¡Genial!', '¡Perfecto!', '¡Eso es!', '¡Olé!', '¡Fenomenal!'];
+const finish = (ok, html) => {
+  phase = 'feedback'; L.n++;
+  const ex = L.q[L.i];
+  if (ok) { L.ok++; L.xp += ex.retry ? 5 : 10; }
+  else { L.q.push(Object.assign(JSON.parse(JSON.stringify(ex)), { retry: true })); L.total++; }
+  beep(ok); progress();
+  setFoot(ok ? 'ok' : 'bad', `<b class="es">${ok ? pick(PRAISE) : 'לא בדיוק...'}</b>${html ? `<div>${html}</div>` : ''}`, 'המשך', true);
+  $('go').focus();
+};
+
+$('go').addEventListener('click', () => {
+  if (!L) return;
+  if (phase === 'answer') return check();
+  L.i++; renderEx();
+});
+
+const renderEnd = () => {
+  store.xp += L.xp;
+  const t = today();
+  if (store.last !== t) { const y = new Date(); y.setDate(y.getDate() - 1); const ys = y.getFullYear() + '-' + String(y.getMonth() + 1).padStart(2, '0') + '-' + String(y.getDate()).padStart(2, '0'); store.streak = store.last === ys ? store.streak + 1 : 1; store.last = t; }
+  save();
+  const first = L.total ? Math.round((L.total - (L.total - L.ok > 0 ? L.n - L.ok : 0)) / L.total * 100) : 100;
+  const missed = Object.keys(L.words).filter(k => !L.words[k] && WK[k]);
+  $('progI').style.width = '100%';
+  $('stage').innerHTML = `<div class="end"><h2 class="es">${pick(['¡Lección completada!', '¡Bien hecho, Koren!', '¡Qué crack!'])}</h2><p>סיימת את השיעור</p>
+  <div class="big3"><div><b>${L.xp}</b>XP</div><div><b>${store.streak}</b>ימים ברצף</div><div><b>${Object.keys(L.words).length}</b>מילים תורגלו</div></div>
+  ${missed.length ? `<p>שווה לחזור על:</p><ul class="review">${missed.map(k => `<li><span class="es"><b>${esc(WK[k].es)}</b></span><span>${esc(WK[k].he)}</span></li>`).join('')}</ul>` : '<p>בלי אף טעות. ¡Increíble!</p>'}
+  <div class="row" style="justify-content:center"><button class="btn" id="again">שיעור נוסף</button><button class="btn ghost" id="home">למסך הראשי</button></div></div>`;
+  $('foot').className = 'foot'; $('foot').style.display = 'none';
+  $('again').addEventListener('click', () => { $('foot').style.display = ''; startLesson(L.mode); });
+  $('home').addEventListener('click', () => { $('foot').style.display = ''; endLesson(); });
+};
+
+// ask the browser not to evict saved progress
+try { navigator.storage?.persist?.().catch(() => {}); } catch (e) {}
+
+// keep an open lesson across page updates
+const hot = window.claude?.hot;
+hot?.snapshot?.(() => ({ L: L && L.i < L.q.length ? L : null }));
+const boot = d => {
+  renderStats(); renderList();
+  if (d && d.L && d.L.q && d.L.i < d.L.q.length) { L = d.L; $('lesson').classList.add('on'); document.body.style.overflow = 'hidden'; renderEx(); }
+};
+hot?.ready ? hot.ready(boot) : boot(hot?.data ?? {});
+}
+</script>
+</body>
+</html>
